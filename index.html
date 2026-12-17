@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manual de Cria: guia grátis de GTA VI em português</title>
+<meta name="description" content="Leia ou baixe de graça o Manual de Cria, guia de GTA VI em português para usar junto com o Mapa de Cria.">
+<meta name="theme-color" content="#1b0f28">
+<link rel="canonical" href="https://aarleyzin.github.io/manual-de-cria/">
+<meta property="og:title" content="Manual de Cria">
+<meta property="og:description" content="Guia grátis de GTA VI em português, para usar junto com o Mapa de Cria.">
+<meta property="og:image" content="https://aarleyzin.github.io/manual-de-cria/previa.png">
+<meta property="og:url" content="https://aarleyzin.github.io/manual-de-cria/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Anton;src:url(anton.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"DM Sans";src:url(dm-sans.woff2) format("woff2");font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+html{background:#120a1c;color:#fff1e6;font:700 15px/1.4 "DM Sans",system-ui,sans-serif;scroll-padding-top:64px}
+body{margin:0}
+header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;height:56px;padding:0 12px;background:#1b0f28;border-bottom:1px solid #43304f}
+h1{margin:0 auto 0 0;font:400 20px/1 Anton,Impact,sans-serif;text-transform:uppercase;white-space:nowrap}
+header a{display:flex;align-items:center;height:44px;padding:0 12px;border-radius:8px;color:#fff1e6;text-decoration:none;white-space:nowrap}
+header a.baixar{background:#ff53aa;color:#1b0f28}
+#num{color:#cbb8d6;white-space:nowrap;font-variant-numeric:tabular-nums}
+a:focus-visible{outline:3px solid #ffb04f;outline-offset:2px}
+main{width:min(100%,680px);margin:0 auto;padding:8px 0 32px}
+.pag{position:relative;aspect-ratio:9/16;margin:0 0 8px;background:#1b0f28;overflow:hidden}
+.pag canvas{display:block;width:100%;height:100%}
+.pag a{position:absolute;border-radius:6px}
+#aviso{padding:24px 16px;text-align:center}
+#aviso a{color:#ff8bc6}
+@media(max-width:400px){header{gap:2px;padding:0 8px}h1{font-size:17px}header a{padding:0 9px}}
+@media(max-width:340px){h1{font-size:15px}header a{padding:0 7px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Manual de Cria</h1>
+<span id="num" aria-live="off"></span>
+<a href="#pagina=2">Índice</a>
+<a class="baixar" href="manual-de-cria.pdf" download aria-label="Baixar o PDF, 4,7 MB">Baixar PDF</a>
+</header>
+<main id="paginas"><p id="aviso" role="status">Abrindo o manual…</p></main>
+<noscript><p style="text-align:center">Para ler aqui, ative o JavaScript. Ou <a href="manual-de-cria.pdf" style="color:#ff8bc6">abra o PDF</a>.</p></noscript>
+<script type="module">
+const area = document.getElementById('paginas'), num = document.getElementById('num'), aviso = document.getElementById('aviso');
+const falhou = () => { aviso.innerHTML = 'Não deu para mostrar o manual aqui. <a href="manual-de-cria.pdf">Abra o PDF</a>.'; area.prepend(aviso); };
+try {
+  const pdfjs = await import('./pdf.min.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc = './pdf.worker.min.mjs';
+  const pdf = await pdfjs.getDocument({ url: 'manual-de-cria.pdf' }).promise;
+  const total = pdf.numPages, caixas = [];
+  for (let n = 1; n <= total; n++) {
+    const d = document.createElement('section');
+    d.className = 'pag'; d.id = 'p' + n; d.dataset.n = n; d.setAttribute('aria-label', 'Página ' + n);
+    caixas.push(d);
+  }
+  area.replaceChildren(...caixas);
+
+  const ir = n => caixas[n - 1]?.scrollIntoView();
+  const doEndereco = () => { const m = location.hash.match(/^#pagina=(\d+)$/); if (m) ir(+m[1]); };
+
+  async function desenhar(d) {
+    if (d.vivo) return;
+    d.vivo = true;
+    try {
+      const pag = await pdf.getPage(+d.dataset.n);
+      const base = pag.getViewport({ scale: 1 });
+      const larg = d.clientWidth * Math.min(devicePixelRatio || 1, 2.5);
+      const vp = pag.getViewport({ scale: larg / base.width });
+      const c = document.createElement('canvas');
+      c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      c.setAttribute('aria-hidden', 'true');
+      d.tarefa = pag.render({ canvas: c, viewport: vp });
+      await d.tarefa.promise;
+      const notas = await pag.getAnnotations();
+      if (!d.vivo) return;
+      const links = [];
+      for (const a of notas) {
+        if (a.subtype !== 'Link') continue;
+        const [x1, y1] = [a.rect[0] - pag.view[0], pag.view[3] - a.rect[1]], [x2, y2] = [a.rect[2] - pag.view[0], pag.view[3] - a.rect[3]];
+        const l = document.createElement('a');
+        if (a.url) { l.href = a.url; l.target = '_blank'; l.rel = 'noopener'; l.setAttribute('aria-label', 'Abrir no site'); }
+        else if (a.dest) {
+          const alvo = typeof a.dest === 'string' ? await pdf.getDestination(a.dest) : a.dest;
+          if (!alvo) continue;
+          const p = await pdf.getPageIndex(alvo[0]) + 1;
+          l.href = '#pagina=' + p; l.setAttribute('aria-label', 'Ir para a página ' + p);
+        } else continue;
+        l.style.cssText = `left:${Math.min(x1, x2) / base.width * 100}%;top:${Math.min(y1, y2) / base.height * 100}%;width:${Math.abs(x2 - x1) / base.width * 100}%;height:${Math.abs(y2 - y1) / base.height * 100}%`;
+        links.push(l);
+      }
+      if (d.vivo) d.replaceChildren(c, ...links);
+    } catch (e) { if (e?.name !== 'RenderingCancelledException') { d.vivo = false; console.error(e); } }
+  }
+  function soltar(d) {
+    if (!d.vivo) return;
+    d.vivo = false; d.tarefa?.cancel();
+    const c = d.querySelector('canvas'); if (c) c.width = c.height = 0;
+    d.replaceChildren();
+  }
+  // Só as páginas perto da tela ficam desenhadas, para não travar celular fraco.
+  const perto = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? desenhar(e.target) : soltar(e.target)), { rootMargin: '120% 0px' });
+  const naTela = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) num.textContent = e.target.dataset.n + '/' + total; }), { rootMargin: '-50% 0px -50% 0px' });
+  caixas.forEach(d => { perto.observe(d); naTela.observe(d); });
+  let larguraAntes = innerWidth, espera;
+  addEventListener('resize', () => { if (innerWidth === larguraAntes) return; larguraAntes = innerWidth; clearTimeout(espera); espera = setTimeout(() => caixas.forEach(d => { if (d.vivo) { soltar(d); desenhar(d); } }), 250); });
+  addEventListener('hashchange', doEndereco);
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#pagina="]'); if (a && a.hash === location.hash) { e.preventDefault(); doEndereco(); } });
+  doEndereco();
+} catch (e) { console.error(e); falhou(); }
+</script>
+</body>
+</html>
