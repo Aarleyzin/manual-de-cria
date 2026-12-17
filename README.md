@@ -29,10 +29,6 @@ Cada cofre diz se o código bate em duas fontes, se não foi confirmado, se as f
 
 Abra o ponto no [mapa](https://mapadecria.com.br/mapa) e toque em **Reportar**. A correção entra no mapa e na próxima versão do manual.
 
-## Créditos
-
 Feito por Aarleyzin.Vice: [Instagram](https://www.instagram.com/aarleyzin.vice/), [TikTok](https://www.tiktok.com/@aarleyzin.vice), [YouTube](https://www.youtube.com/@aarleyzinvice), [Twitch](https://www.twitch.tv/aarleyzin), [Kick](https://kick.com/aarleyzin).
-
-Dados do mapa: [GTADB](https://map.gtadb.org/) e [Open GTA 6 Map](https://fbritoferreira.github.io/gta6/), sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), adaptados e traduzidos. Catálogo de armas: [MetaForge](https://metaforge.app/gta-6). Lista completa em [Fontes e licenças](https://mapadecria.com.br/fontes).
 
 Projeto de fã, independente e não oficial, sem afiliação com a Rockstar Games ou a Take-Two Interactive. GTA VI, Leonida e todos os nomes, marcas e imagens do jogo pertencem aos seus donos.
