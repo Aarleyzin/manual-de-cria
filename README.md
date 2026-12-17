@@ -2,6 +2,8 @@
 
 Guia grátis de GTA VI em português, para usar junto com o [Mapa de Cria](https://mapadecria.com.br/mapa).
 
+### [Ler no navegador](https://aarleyzin.github.io/manual-de-cria/)
+
 ### [Baixar o manual (PDF, 4,7 MB)](https://github.com/Aarleyzin/manual-de-cria/raw/main/manual-de-cria.pdf)
 
 Versão de 17/12/2026, com 144 páginas.
